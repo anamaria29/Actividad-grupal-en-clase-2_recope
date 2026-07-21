@@ -1,14 +1,74 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0a2540" />
-    <meta name="description" content="Verificación de conectividad con la API pública de RECOPE." />
-    <title>Fuel CR | Conectividad RECOPE</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RECOPE · Precios al Consumidor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="bg-glow"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">⛽</div>
+      <div>
+        <h1>Precios al Consumidor</h1>
+        <p>Datos abiertos de RECOPE · Costa Rica</p>
+      </div>
+    </div>
+    <button id="refreshBtn" class="btn">
+      <span class="btn-icon">↻</span> Actualizar
+    </button>
+  </header>
+
+  <main>
+    <section id="status" class="status"></section>
+
+    <section class="cards" id="cardGrid"></section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Comparativo de precios</h2>
+        <div class="toggle-group" id="chartToggle">
+          <button class="toggle-btn active" data-mode="total">Precio total</button>
+          <button class="toggle-btn" data-mode="breakdown">Impuesto vs. base</button>
+        </div>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="priceChart"></canvas>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Detalle por producto</h2>
+      </div>
+      <div class="table-wrap">
+        <table id="dataTable">
+          <thead>
+            <tr>
+              <th>Producto</th>
+              <th>Precio total</th>
+              <th>Impuesto</th>
+              <th>Precio sin impuesto</th>
+              <th>Margen promedio</th>
+              <th>Última actualización</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>
+      Fuente: <a href="https://datosabiertos.recope.go.cr/servicio-api" target="_blank" rel="noopener">api.recope.go.cr</a> · Precios en colones (₡) por litro · datos vía proxy propio
+    </footer>
+  </main>
+
+  <script src="vendor/chart.umd.js"></script>
+  <script src="script.js"></script>
+</body>
 </html>
