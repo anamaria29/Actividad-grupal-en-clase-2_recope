@@ -1,31 +1,41 @@
-// Vercel Serverless Function
-// Runs server-side (Node), so it is not subject to browser CORS rules.
-// The browser calls this same-origin endpoint (/api/precios); this function
-// makes the actual cross-origin call to RECOPE and relays the JSON back.
+// Vercel Edge Function (different network path than a regular Node
+// serverless function — runs on Vercel's edge network instead of a single
+// AWS Lambda region). Testing whether this avoids whatever is blocking our
+// regular serverless function's connection to RECOPE.
+export const config = {
+  runtime: "edge",
+};
 
 const RECOPE_URL = "https://api.recope.go.cr/ventas/precio/consumidor";
 
-module.exports = async (req, res) => {
+export default async function handler() {
   try {
     const upstream = await fetch(RECOPE_URL, {
       headers: {
         Accept: "application/json",
-        "User-Agent": "Mozilla/5.0 (compatible; FuelDashboardCR/1.0)"
-      }
+        "User-Agent": "Mozilla/5.0 (compatible; FuelDashboardCR/1.0)",
+      },
     });
 
     if (!upstream.ok) {
-      res.status(upstream.status).json({ error: `RECOPE respondió con estado ${upstream.status}` });
-      return;
+      return new Response(
+        JSON.stringify({ error: `RECOPE respondió con estado ${upstream.status}` }),
+        { status: upstream.status, headers: { "Content-Type": "application/json" } }
+      );
     }
 
     const data = await upstream.json();
-
-    // Cache at the edge for 5 minutes, serve stale for up to 1 more minute
-    // while revalidating, so we don't hammer RECOPE on every page load.
-    res.setHeader("Cache-Control", "s-maxage=300, stale-while-revalidate=60");
-    res.status(200).json(data);
+    return new Response(JSON.stringify(data), {
+      status: 200,
+      headers: {
+        "Content-Type": "application/json",
+        "Cache-Control": "s-maxage=300, stale-while-revalidate=60",
+      },
+    });
   } catch (err) {
-    res.status(502).json({ error: err.message || "No se pudo conectar con RECOPE" });
+    return new Response(
+      JSON.stringify({ error: err.message || "No se pudo conectar con RECOPE" }),
+      { status: 502, headers: { "Content-Type": "application/json" } }
+    );
   }
-};
+}
